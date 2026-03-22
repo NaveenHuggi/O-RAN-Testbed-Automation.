@@ -1,0 +1,22 @@
+# Node & Python
+node_modules/
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+
+# Logs and Data
+logs/
+*.log
+*.csv
+reports/report_*/
+
+# Build artifacts
+cmake_targets/ran_build/build/
+build/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.zip

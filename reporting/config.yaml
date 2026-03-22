@@ -1,0 +1,150 @@
+# Report Generation Configuration
+
+# Test Scenarios
+scenarios:
+  baseline:
+    name: "Baseline Performance"
+    description: "Single UE baseline performance test"
+    duration: 180  # seconds
+    num_ues: 1
+    traffic_enabled: false
+    
+  scalability_light:
+    name: "Light Load Scalability"
+    description: "Multi-UE performance with 3 UEs"
+    duration: 180
+    num_ues: 3
+    traffic_enabled: true
+    
+  scalability_medium:
+    name: "Medium Load Scalability"
+    description: "Multi-UE performance with 5 UEs"
+    duration: 180
+    num_ues: 5
+    traffic_enabled: true
+    
+  scalability_heavy:
+    name: "Heavy Load Scalability"
+    description: "Multi-UE performance with 7 UEs"
+    duration: 180
+    num_ues: 7
+    traffic_enabled: true
+    
+  traffic_variation:
+    name: "Variable Traffic Pattern"
+    description: "Testing with variable traffic load (spikes and bursts)"
+    duration: 300
+    num_ues: 3
+    traffic_enabled: true
+    traffic_type: "variable"
+    
+  ue_dynamics:
+    name: "UE Addition/Removal Dynamics"
+    description: "Testing system response to UE changes"
+    duration: 240
+    num_ues: 5
+    dynamic_ues: true
+    
+  drift_detection:
+    name: "Drift Detection Validation"
+    description: "Validate drift detection with controlled scenarios"
+    duration: 300
+    num_ues: 5
+    traffic_enabled: true
+    drift_detector_enabled: true
+    
+  fairness_monitoring:
+    name: "Fairness Monitoring"
+    description: "Jain's Fairness Index monitoring across UEs"
+    duration: 240
+    num_ues: 5
+    traffic_enabled: true
+    jfi_monitor_enabled: true
+
+# Data Collection
+data_collection:
+  kpi_metrics_path: "RAN_Intelligent_Controllers/Flexible-RIC/logs/KPI_Metrics.csv"
+  drift_events_path: "RAN_Intelligent_Controllers/Flexible-RIC/additional_scripts/drift_detection/logs/drift_events.csv"
+  ric_actions_path: "RAN_Intelligent_Controllers/Flexible-RIC/additional_scripts/drift_detection/logs/ric_actions.csv"
+  jfi_history_path: "RAN_Intelligent_Controllers/Flexible-RIC/additional_scripts/fairness_monitoring/logs/jfi_history.csv"
+  ue_fairness_path: "RAN_Intelligent_Controllers/Flexible-RIC/additional_scripts/fairness_monitoring/logs/ue_fairness.csv"
+  gnb_logs_path: "Next_Generation_Node_B/logs/gnb_stdout.txt"
+  ue_logs_pattern: "User_Equipment/logs/ue*_stdout.txt"
+  
+  # Sampling and polling
+  polling_interval: 5  # seconds
+  min_samples: 10  # minimum samples for valid statistics
+
+# Metrics and Thresholds
+metrics:
+  throughput_dl:
+    name: "Downlink Throughput"
+    unit: "kbps"
+    threshold_min: 1000  # Minimum acceptable throughput
+    
+  throughput_ul:
+    name: "Uplink Throughput"
+    unit: "kbps"
+    threshold_min: 500
+    
+  prb_utilization_dl:
+    name: "PRB Utilization Downlink"
+    unit: "PRBs"
+    threshold_max: 100  # Max PRBs available
+    
+  rsrp:
+    name: "RSRP Signal Quality"
+    unit: "dBm"
+    threshold_min: -120  # Minimum acceptable signal
+    
+  jfi:
+    name: "Jain's Fairness Index"
+    unit: ""
+    threshold_min: 0.7  # Minimum fairness
+    
+  drift_detection_latency:
+    name: "Drift Detection Latency"
+    unit: "seconds"
+    threshold_max: 60  # Max time to detect drift
+
+# Report Generation
+report:
+  title: "O-RAN Testbed Performance Report"
+  output_dir: "reports"
+  include_charts: true
+  include_raw_data: true
+  generate_pdf: false  # Set to true if weasyprint is installed
+  
+  # Chart settings
+  chart_dpi: 150
+  chart_format: "png"
+  chart_style: "seaborn-v0_8-darkgrid"
+  
+  # Statistics to include
+  statistics:
+    - mean
+    - median
+    - std
+    - min
+    - max
+    - p25  # 25th percentile
+    - p75  # 75th percentile
+    - p95  # 95th percentile
+
+# System Paths
+system:
+  testbed_root: "/home/open5gs/O-RAN-Testbed-Automation/OpenAirInterface_Testbed"
+  run_script: "./run_with_grafana_dashboard.sh"
+  stop_script: "./stop.sh"
+  ue_run_script: "User_Equipment/run_multiple_ues.sh"
+  ue_stop_script: "User_Equipment/stop.sh"
+  traffic_script: "User_Equipment/additional_scripts/simulate_core_variable_traffic.sh"
+  drift_detector_script: "RAN_Intelligent_Controllers/Flexible-RIC/additional_scripts/drift_detection/start_drift_detector.sh"
+  jfi_monitor_script: "RAN_Intelligent_Controllers/Flexible-RIC/additional_scripts/fairness_monitoring/start_jfi_monitor.sh"
+
+# Logging
+logging:
+  level: "INFO"
+  file: "reporting/report_generation.log"
+  console: true
+  format: "[%(levelname)s] %(asctime)s - %(message)s"

@@ -1,0 +1,34 @@
+diff --git a/examples/xApp/c/monitor/CMakeLists.txt b/examples/xApp/c/monitor/CMakeLists.txt
+index b2148e05..9c3c0280 100644
+--- a/examples/xApp/c/monitor/CMakeLists.txt
++++ b/examples/xApp/c/monitor/CMakeLists.txt
+@@ -80,3 +80,29 @@ target_link_libraries(xapp_rc_moni
+                      -lsctp
+                      -ldl
+                      )
++
++add_executable(xapp_kpm_moni_write_to_csv 
++		xapp_kpm_moni_write_to_csv.c
++                ../../../../src/util/alg_ds/alg/defer.c
++              )
++
++target_link_libraries(xapp_kpm_moni_write_to_csv
++                    PUBLIC
++                    e42_xapp
++                    -pthread
++                    -lsctp
++                    -ldl
++                    )
++
++add_executable(xapp_kpm_moni_write_to_influxdb 
++		xapp_kpm_moni_write_to_influxdb.c
++                ../../../../src/util/alg_ds/alg/defer.c
++              )
++
++target_link_libraries(xapp_kpm_moni_write_to_influxdb
++                    PUBLIC
++                    e42_xapp
++                    -pthread
++                    -lsctp
++                    -ldl
++                    )

@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>O-RAN Fairness Monitor</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            color: #667eea;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .header .status {
+            font-size: 1.1em;
+            color: #666;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 8px 20px;
+            border-radius: 25px;
+            font-weight: bold;
+            margin: 10px 5px;
+            font-size: 0.9em;
+        }
+
+        .status-excellent { background: #10b981; color: white; }
+        .status-good { background: #3b82f6; color: white; }
+        .status-fair { background: #f59e0b; color: white; }
+        .status-poor { background: #ef4444; color: white; }
+        .status-critical { background: #991b1b; color: white; }
+
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .ue-card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .ue-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 48px rgba(0, 0, 0, 0.15);
+        }
+
+        .ue-card h3 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 1.5em;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .ue-id {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.9em;
+        }
+
+        .fairness-gauge {
+            position: relative;
+            width: 200px;
+            height: 200px;
+            margin: 20px auto;
+        }
+
+        .gauge-bg {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            background: conic-gradient(
+                from 0deg,
+                #ef4444 0deg 72deg,
+                #f59e0b 72deg 144deg,
+                #3b82f6 144deg 288deg,
+                #10b981 288deg 360deg
+            );
+            position: relative;
+        }
+
+        .gauge-inner {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 160px;
+            height: 160px;
+            background: white;
+            border-radius: 50%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .jfi-value {
+            font-size: 2.5em;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .jfi-label {
+            font-size: 0.9em;
+            color: #666;
+            margin-top: 5px;
+        }
+
+        .metrics {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .metric {
+            background: #f8fafc;
+            padding: 12px;
+            border-radius: 10px;
+            border-left: 4px solid #667eea;
+        }
+
+        .metric-label {
+            font-size: 0.85em;
+            color: #666;
+            margin-bottom: 5px;
+        }
+
+        .metric-value {
+            font-size: 1.3em;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .metric-unit {
+            font-size: 0.8em;
+            color: #999;
+            margin-left: 5px;
+        }
+
+        .summary-section {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            margin-bottom: 30px;
+        }
+
+        .summary-section h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+        }
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+        }
+
+        .summary-stat {
+            text-align: center;
+            padding: 20px;
+            background: linear-gradient(135deg, #f8fafc, #e2e8f0);
+            border-radius: 10px;
+        }
+
+        .summary-stat-value {
+            font-size: 2.5em;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .summary-stat-label {
+            font-size: 1em;
+            color: #666;
+            margin-top: 5px;
+        }
+
+        .footer {
+            text-align: center;
+            color: white;
+            padding: 20px;
+            font-size: 0.9em;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: white;
+            font-size: 1.2em;
+        }
+
+        .error {
+            background: #fef2f2;
+            border: 2px solid #ef4444;
+            color: #991b1b;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .updating {
+            animation: pulse 2s ease-in-out infinite;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎯 O-RAN Fairness Monitor</h1>
+            <div class="status">
+                Real-time UE Resource Allocation Fairness
+                <div id="lastUpdate" style="margin-top: 10px; font-size: 0.9em; color: #999;"></div>
+            </div>
+        </div>
+
+        <div id="summarySection" class="summary-section" style="display: none;">
+            <h2>System Overview</h2>
+            <div class="summary-grid">
+                <div class="summary-stat">
+                    <div id="totalUEs" class="summary-stat-value">-</div>
+                    <div class="summary-stat-label">Active UEs</div>
+                </div>
+                <div class="summary-stat">
+                    <div id="overallJFI" class="summary-stat-value">-</div>
+                    <div class="summary-stat-label">Overall JFI</div>
+                </div>
+                <div class="summary-stat">
+                    <div id="systemStatus" class="summary-stat-value">-</div>
+                    <div class="summary-stat-label">System Status</div>
+                </div>
+            </div>
+        </div>
+
+        <div id="ueGrid" class="metrics-grid">
+            <div class="loading">Loading fairness data...</div>
+        </div>
+
+        <div class="footer">
+            <p>Auto-refreshing every 5 seconds | Jain's Fairness Index Monitor</p>
+            <p style="margin-top: 5px; font-size: 0.85em;">JFI: 1.0 = Perfect | 0.85+ = Good | 0.70+ = Fair | &lt;0.70 = Poor</p>
+        </div>
+    </div>
+
+    <script>
+        const CSV_PATH = 'logs/jains_fairness_index.csv';
+        const REFRESH_INTERVAL = 5000; // 5 seconds
+
+        function getStatusClass(jfi) {
+            if (jfi >= 0.95) return 'excellent';
+            if (jfi >= 0.85) return 'good';
+            if (jfi >= 0.70) return 'fair';
+            if (jfi >= 0.50) return 'poor';
+            return 'critical';
+        }
+
+        function getStatusText(jfi) {
+            if (jfi >= 0.95) return 'EXCELLENT';
+            if (jfi >= 0.85) return 'GOOD';
+            if (jfi >= 0.70) return 'FAIR';
+            if (jfi >= 0.50) return 'POOR';
+            return 'CRITICAL';
+        }
+
+        function parseCSV(text) {
+            const lines = text.trim().split('\n');
+            if (lines.length < 2) return [];
+            
+            const headers = lines[0].split(',');
+            const data = [];
+            
+            for (let i = 1; i < lines.length; i++) {
+                const values = lines[i].split(',');
+                const row = {};
+                headers.forEach((header, index) => {
+                    row[header.trim()] = values[index];
+                });
+                data.push(row);
+            }
+            
+            return data;
+        }
+
+        function formatNumber(value, decimals = 2) {
+            return parseFloat(value).toFixed(decimals);
+        }
+
+        function createUECard(ue) {
+            const jfi = parseFloat(ue['Overall_JFI']);
+            const status = ue['Fairness_Status'];
+            const statusClass = getStatusClass(jfi);
+            
+            return `
+                <div class="ue-card">
+                    <h3>
+                        <span>UE ${ue['UE_ID']}</span>
+                        <span class="ue-id">${status}</span>
+                    </h3>
+                    
+                    <div class="fairness-gauge">
+                        <div class="gauge-bg">
+                            <div class="gauge-inner">
+                                <div class="jfi-value">${formatNumber(jfi, 3)}</div>
+                                <div class="jfi-label">Fairness Index</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="metrics">
+                        <div class="metric">
+                            <div class="metric-label">DL Throughput</div>
+                            <div class="metric-value">
+                                ${formatNumber(ue['Throughput_DL_kbps'])}
+                                <span class="metric-unit">kbps</span>
+                            </div>
+                        </div>
+                        <div class="metric">
+                            <div class="metric-label">UL Throughput</div>
+                            <div class="metric-value">
+                                ${formatNumber(ue['Throughput_UL_kbps'])}
+                                <span class="metric-unit">kbps</span>
+                            </div>
+                        </div>
+                        <div class="metric">
+                            <div class="metric-label">DL PRBs</div>
+                            <div class="metric-value">
+                                ${formatNumber(ue['PRB_DL'], 0)}
+                                <span class="metric-unit">PRBs</span>
+                            </div>
+                        </div>
+                        <div class="metric">
+                            <div class="metric-label">UL PRBs</div>
+                            <div class="metric-value">
+                                ${formatNumber(ue['PRB_UL'], 0)}
+                                <span class="metric-unit">PRBs</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        async function updateDashboard() {
+            try {
+                const response = await fetch(CSV_PATH);
+                if (!response.ok) throw new Error('Failed to load CSV');
+                
+                const text = await response.text();
+                const data = parseCSV(text);
+                
+                if (data.length === 0) {
+                    document.getElementById('ueGrid').innerHTML = '<div class="loading">No data available yet...</div>';
+                    return;
+                }
+                
+                // Get latest data (last N rows with unique UE IDs)
+                const latestData = {};
+                for (let i = data.length - 1; i >= 0; i--) {
+                    const ueId = data[i]['UE_ID'];
+                    if (!latestData[ueId]) {
+                        latestData[ueId] = data[i];
+                    }
+                }
+                
+                const ues = Object.values(latestData);
+                
+                // Update summary
+                const totalUEs = ues.length;
+                const avgJFI = ues.reduce((sum, ue) => sum + parseFloat(ue['Overall_JFI']), 0) / totalUEs;
+                const overallStatus = getStatusText(avgJFI);
+                
+                document.getElementById('totalUEs').textContent = totalUEs;
+                document.getElementById('overallJFI').textContent = formatNumber(avgJFI, 3);
+                document.getElementById('systemStatus').textContent = overallStatus;
+                document.getElementById('systemStatus').className = `summary-stat-value status-${getStatusClass(avgJFI)}`;
+                document.getElementById('summarySection').style.display = 'block';
+                
+                // Update UE cards
+                const ueGrid = document.getElementById('ueGrid');
+                ueGrid.innerHTML = ues.map(ue => createUECard(ue)).join('');
+                
+                // Update timestamp
+                const lastUE = ues[0];
+                document.getElementById('lastUpdate').textContent = `Last update: ${lastUE['Timestamp']}`;
+                
+            } catch (error) {
+                console.error('Error updating dashboard:', error);
+                document.getElementById('ueGrid').innerHTML = `
+                    <div class="error">
+                        <strong>Error loading data:</strong> ${error.message}<br>
+                        Make sure the JFI logger is running and generating data.
+                    </div>
+                `;
+            }
+        }
+
+        // Initial update
+        updateDashboard();
+        
+        // Auto-refresh
+        setInterval(updateDashboard, REFRESH_INTERVAL);
+    </script>
+</body>
+</html>

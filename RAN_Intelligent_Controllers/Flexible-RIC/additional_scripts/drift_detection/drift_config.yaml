@@ -1,0 +1,69 @@
+model:
+  model_path: "models/kpi_predictor_cumulative.pkl"
+  features: ["RRU.PrbTotDl (PRBs)", "RRU.PrbTotUl (PRBs)", "RSRP.Mean (dBm)"]
+  targets: ["DRB.UEThpDl (kbps)", "DRB.UEThpUl (kbps)"]
+
+drift_detection:
+  rmse_threshold: 50.0  # Optimized threshold
+  consecutive_violations: 5  # Consecutive high RMSE to trigger alert
+  sliding_window_size: 30  # Seconds of RMSE history
+  sudden_drift_multiplier: 3.0  # 3x threshold for sudden detection
+
+ric_control:
+  enable: true
+  dry_run: false
+  mac_sm_id: 142
+  
+  logging:
+    level: INFO
+    format: '%(asctime)s - %(name)s - %(levelname)s - %(message)s'
+  
+  # Three-tier scheduling policy based on drift severity
+  scheduling_policies:
+    no_drift:
+      action: "monitor_only"  # No intervention, system stable
+      log_status: true  # Log monitoring confirmations
+    
+    gradual_drift:
+      # Gentle parameter optimization
+      prb_adjustment_percent: 15  # ±15% PRB allocation tuning
+      scheduling_weight_delta: 0.2  # Adjust UE scheduling weights
+      mcs_adjustment: true  # Optimize Modulation/Coding Scheme
+      optimize_throughput: true  # Boost for high-traffic UEs
+      optimize_prb_efficiency: true  # Reclaim unused PRBs
+    
+    sudden_drift:
+      # Aggressive enforcement
+      strict_prb_limit: 50  # Max PRBs per UE
+      force_fairness: true  # Equal scheduling across UEs
+      reset_to_baseline: true  # Restore default parameters
+      trigger_retrain: true  # Retrain ML model
+      emergency_reallocation: true  # Redistribute all resources
+  
+  # Legacy action definitions (kept for compatibility)
+  actions:
+    ue_addition:
+      redistribute_prbs: true
+      increase_scheduling_fairness: true
+    ue_loss:
+      reclaim_prbs: true
+    high_traffic:
+      boost_prb_allocation: 20  # Increase by 20%
+    poor_signal:
+      adjust_power_control: true
+
+logging:
+  level: "INFO"  # DEBUG, INFO, WARNING, ERROR
+  file: "logs/drift_detector.log"
+  console: true
+  format: "[%(levelname)s] %(asctime)s - %(message)s"
+
+data:
+  csv_path: "../../logs/KPI_Metrics.csv"  # Fixed: xApp writes to Flexible-RIC/logs, not additional_scripts/logs
+  polling_interval: 30.0  # seconds (aligned with MA window: collect ~30 samples before processing)
+
+retraining:
+  drift_persistence_minutes: 30  # Retrain if drift persists this long
+  min_samples_for_retrain: 500  # Minimum samples needed
+  auto_reload_model: true  # Automatically hot-swap retrained model
+  enable: true  # Enable automatic retraining

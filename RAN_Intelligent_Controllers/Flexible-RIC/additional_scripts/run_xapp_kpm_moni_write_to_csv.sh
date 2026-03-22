@@ -1,0 +1,82 @@
+#!/bin/bash
+#
+# NIST-developed software is provided by NIST as a public service. You may use,
+# copy, and distribute copies of the software in any medium, provided that you
+# keep intact this entire notice. You may improve, modify, and create derivative
+# works of the software or any portion of the software, and you may copy and
+# distribute such modifications or works. Modified works should carry a notice
+# stating that you changed the software and should note the date and nature of
+# any such change. Please explicitly acknowledge the National Institute of
+# Standards and Technology as the source of the software.
+#
+# NIST-developed software is expressly provided "AS IS." NIST MAKES NO WARRANTY
+# OF ANY KIND, EXPRESS, IMPLIED, IN FACT, OR ARISING BY OPERATION OF LAW,
+# INCLUDING, WITHOUT LIMITATION, THE IMPLIED WARRANTY OF MERCHANTABILITY,
+# FITNESS FOR A PARTICULAR PURPOSE, NON-INFRINGEMENT, AND DATA ACCURACY. NIST
+# NEITHER REPRESENTS NOR WARRANTS THAT THE OPERATION OF THE SOFTWARE WILL BE
+# UNINTERRUPTED OR ERROR-FREE, OR THAT ANY DEFECTS WILL BE CORRECTED. NIST DOES
+# NOT WARRANT OR MAKE ANY REPRESENTATIONS REGARDING THE USE OF THE SOFTWARE OR
+# THE RESULTS THEREOF, INCLUDING BUT NOT LIMITED TO THE CORRECTNESS, ACCURACY,
+# RELIABILITY, OR USEFULNESS OF THE SOFTWARE.
+#
+# You are solely responsible for determining the appropriateness of using and
+# distributing the software and you assume all risks associated with its use,
+# including but not limited to the risks and costs of program errors, compliance
+# with applicable laws, damage to or loss of data, programs or equipment, and
+# the unavailability or interruption of operation. This software is not intended
+# to be used in any situation where a failure could cause risk of injury or
+# damage to property. The software developed by NIST employees is not subject to
+# copyright protection within the United States.
+
+# The number of milliseconds between each KPI report (default: 1000)
+XAPP_PERIODICITY_MS="${1:-1000}"
+
+# Exit immediately if a command fails
+set -e
+
+APTVARS="NEEDRESTART_MODE=l NEEDRESTART_SUSPEND=1 DEBIAN_FRONTEND=noninteractive"
+if ! command -v realpath &>/dev/null; then
+    echo "Package \"coreutils\" not found, installing..."
+    sudo env $APTVARS apt-get install -y coreutils
+fi
+
+echo "# Script: $(realpath "$0")..."
+
+SCRIPT_DIR=$(dirname "$(realpath "$0")")
+PARENT_DIR=$(dirname "$SCRIPT_DIR")
+
+cd "$PARENT_DIR/flexric/"
+
+# Optionally, ensure that the output CSV file is empty before running the xApp)
+OUTPUT_CSV_PATH="$PARENT_DIR/logs/KPI_Metrics.csv"
+if [ ! -f "$OUTPUT_CSV_PATH" ]; then
+    touch "$OUTPUT_CSV_PATH"
+else
+    >"$OUTPUT_CSV_PATH"
+fi
+
+CONFIG_PATH=""
+if [ -f "../configs/flexric.conf" ]; then
+    CONFIG_PATH="-c ../configs/flexric.conf"
+fi
+
+echo
+echo "Output CSV path: $OUTPUT_CSV_PATH"
+echo
+
+# Extract SST and SD from options.yaml if it exists
+YAML_PATH="$SCRIPT_DIR/../../../5G_Core_Network/options.yaml"
+if [ -f "$YAML_PATH" ]; then
+    SST=$(yq eval '.sst' "$YAML_PATH")
+    SD=$(yq eval '.sd' "$YAML_PATH")
+    if [[ -z "$SST" || -z "$SD" || "$SST" == "null" || "$SD" == "null" ]]; then
+        SST=""
+        SD=""
+    else
+        echo "Using SST: $SST and SD: $SD for the xApp."
+    fi
+fi
+
+echo "Starting xApp KPM monitor to CSV..."
+set -x
+XAPP_DURATION=-1 SST=$SST SD=$SD ./build/examples/xApp/c/monitor/xapp_kpm_moni_write_to_csv "$OUTPUT_CSV_PATH" "$XAPP_PERIODICITY_MS" $CONFIG_PATH

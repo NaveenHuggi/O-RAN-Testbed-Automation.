@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ title }}</title>
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background-color: #f5f5f5;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background-color: white;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.1);
+            border-radius: 8px;
+        }
+
+        header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px;
+            border-radius: 8px 8px 0 0;
+        }
+
+        header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .content {
+            padding: 40px;
+        }
+
+        .section {
+            margin-bottom: 50px;
+        }
+
+        .section h2 {
+            font-size: 1.8em;
+            color: #667eea;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 3px solid #667eea;
+        }
+
+        .section h3 {
+            font-size: 1.4em;
+            color: #764ba2;
+            margin-top: 30px;
+            margin-bottom: 15px;
+        }
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .summary-card {
+            background: linear-gradient(135deg, #667eea15 0%, #764ba215 100%);
+            padding: 25px;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+        }
+
+        .summary-card h4 {
+            font-size: 0.9em;
+            color: #666;
+            text-transform: uppercase;
+            margin-bottom: 10px;
+        }
+
+        .summary-card .value {
+            font-size: 2em;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .summary-card .unit {
+            font-size: 0.9em;
+            color: #888;
+            margin-left: 5px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            background: white;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+
+        th,
+        td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+
+        th {
+            background-color: #667eea;
+            color: white;
+            font-weight: 600;
+        }
+
+        tr:hover {
+            background-color: #f5f5f5;
+        }
+
+        .chart-container {
+            margin: 30px 0;
+            padding: 20px;
+            background: #fafafa;
+            border-radius: 8px;
+        }
+
+        .chart-container img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 4px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .scenario-card {
+            background: white;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+        }
+
+        .scenario-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .scenario-title {
+            font-size: 1.6em;
+            color: #333;
+        }
+
+        .score-badge {
+            padding: 10px 20px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 1.2em;
+        }
+
+        .score-excellent {
+            background-color: #4caf50;
+            color: white;
+        }
+
+        .score-good {
+            background-color: #8bc34a;
+            color: white;
+        }
+
+        .score-fair {
+            background-color: #ffc107;
+            color: #333;
+        }
+
+        .score-poor {
+            background-color: #f44336;
+            color: white;
+        }
+
+        .metric-row {
+            display: grid;
+            grid-template-columns: 200px 1fr;
+            padding: 10px 0;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .metric-label {
+            font-weight: 600;
+            color: #666;
+        }
+
+        .metric-value {
+            color: #333;
+        }
+
+        footer {
+            background-color: #f5f5f5;
+            padding: 30px;
+            text-align: center;
+            color: #666;
+            border-radius: 0 0 8px 8px;
+        }
+
+        .timestamp {
+            font-size: 0.9em;
+            color: #888;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <h1>{{ title }}</h1>
+            <p class="timestamp">Generated: {{ generation_time }}</p>
+        </header>
+
+        <div class="content">
+            <!-- Executive Summary -->
+            <div class="section">
+                <h2>Executive Summary</h2>
+                <div class="summary-grid">
+                    <div class="summary-card">
+                        <h4>Total Scenarios</h4>
+                        <div class="value">{{ scenarios|length }}</div>
+                    </div>
+                    <div class="summary-card">
+                        <h4>Total Test Duration</h4>
+                        <div class="value">
+                            {{ "%.1f"|format(scenarios.values()|map(attribute='execution.duration')|sum / 60) }}
+                            <span class="unit">min</span>
+                        </div>
+                    </div>
+                    <div class="summary-card">
+                        <h4>Average Score</h4>
+                        <div class="value">
+                            {{ "%.1f"|format(scenarios.values()|map(attribute='score')|sum / scenarios|length) }}
+                            <span class="unit">/100</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Scenario Results -->
+            <div class="section">
+                <h2>Scenario Results</h2>
+
+                {% for scenario_name, result in scenarios.items() %}
+                <div class="scenario-card">
+                    <div class="scenario-header">
+                        <h3 class="scenario-title">{{ result.execution.config.name }}</h3>
+                        <div class="score-badge 
+                            {% if result.score >= 80 %}score-excellent
+                            {% elif result.score >= 60 %}score-good
+                            {% elif result.score >= 40 %}score-fair
+                            {% else %}score-poor{% endif %}">
+                            Score: {{ "%.1f"|format(result.score) }}
+                        </div>
+                    </div>
+
+                    <p><em>{{ result.execution.config.description }}</em></p>
+
+                    <h4 style="margin-top: 20px;">Configuration</h4>
+                    <div class="metric-row">
+                        <div class="metric-label">Number of UEs:</div>
+                        <div class="metric-value">{{ result.execution.config.num_ues }}</div>
+                    </div>
+                    <div class="metric-row">
+                        <div class="metric-label">Duration:</div>
+                        <div class="metric-value">{{ result.execution.config.duration }} seconds</div>
+                    </div>
+                    <div class="metric-row">
+                        <div class="metric-label">Traffic Enabled:</div>
+                        <div class="metric-value">{{ 'Yes' if result.execution.config.traffic_enabled else 'No' }}</div>
+                    </div>
+
+                    {% if result.analysis.kpi %}
+                    <h4 style="margin-top: 25px;">KPI Metrics</h4>
+
+                    {% if result.analysis.kpi.throughput %}
+                    <table>
+                        <tr>
+                            <th>Metric</th>
+                            <th>Mean</th>
+                            <th>Median</th>
+                            <th>Std Dev</th>
+                            <th>Min</th>
+                            <th>Max</th>
+                        </tr>
+                        {% if result.analysis.kpi.throughput.downlink %}
+                        <tr>
+                            <td><strong>DL Throughput (kbps)</strong></td>
+                            <td>{{ "%.2f"|format(result.analysis.kpi.throughput.downlink.mean) }}</td>
+                            <td>{{ "%.2f"|format(result.analysis.kpi.throughput.downlink.median) }}</td>
+                            <td>{{ "%.2f"|format(result.analysis.kpi.throughput.downlink.std) }}</td>
+                            <td>{{ "%.2f"|format(result.analysis.kpi.throughput.downlink.min) }}</td>
+                            <td>{{ "%.2f"|format(result.analysis.kpi.throughput.downlink.max) }}</td>
+                        </tr>
+                        {% endif %}
+                        {% if result.analysis.kpi.throughput.uplink %}
+                        <tr>
+                            <td><strong>UL Throughput (kbps)</strong></td>
+                            <td>{{ "%.2f"|format(result.analysis.kpi.throughput.uplink.mean) }}</td>
+                            <td>{{ "%.2f"|format(result.analysis.kpi.throughput.uplink.median) }}</td>
+                            <td>{{ "%.2f"|format(result.analysis.kpi.throughput.uplink.std) }}</td>
+                            <td>{{ "%.2f"|format(result.analysis.kpi.throughput.uplink.min) }}</td>
+                            <td>{{ "%.2f"|format(result.analysis.kpi.throughput.uplink.max) }}</td>
+                        </tr>
+                        {% endif %}
+                    </table>
+                    {% endif %}
+                    {% endif %}
+
+                    <!-- Charts -->
+                    {% if result.charts %}
+                    <h4 style="margin-top: 25px;">Visualizations</h4>
+                    {% for chart_name, chart_path in result.charts.items() %}
+                    <div class="chart-container">
+                        <img src="{{ chart_path|replace(result.execution.config.name, '../charts')|basename }}"
+                            alt="{{ chart_name }}">
+                    </div>
+                    {% endfor %}
+                    {% endif %}
+                </div>
+                {% endfor %}
+            </div>
+
+            <!-- Comparison -->
+            {% if comparison and scenarios|length > 1 %}
+            <div class="section">
+                <h2>Scenario Comparison</h2>
+
+                {% if comparison.overall_ranking %}
+                <h3>Overall Ranking</h3>
+                <table>
+                    <tr>
+                        <th>Rank</th>
+                        <th>Scenario</th>
+                        <th>Score</th>
+                    </tr>
+                    {% for scenario_name, score in comparison.overall_ranking %}
+                    <tr>
+                        <td>{{ loop.index }}</td>
+                        <td>{{ scenarios[scenario_name].execution.config.name }}</td>
+                        <td>{{ "%.1f"|format(score) }}/100</td>
+                    </tr>
+                    {% endfor %}
+                </table>
+                {% endif %}
+
+                <h3>Best Performers</h3>
+                <div class="metric-row">
+                    <div class="metric-label">Best Throughput (DL):</div>
+                    <div class="metric-value">{{ scenarios[comparison.best_throughput_dl].execution.config.name if
+                        comparison.best_throughput_dl else 'N/A' }}</div>
+                </div>
+                <div class="metric-row">
+                    <div class="metric-label">Best Fairness:</div>
+                    <div class="metric-value">{{ scenarios[comparison.best_fairness].execution.config.name if
+                        comparison.best_fairness else 'N/A' }}</div>
+                </div>
+                <div class="metric-row">
+                    <div class="metric-label">Most Stable:</div>
+                    <div class="metric-value">{{ scenarios[comparison.most_stable].execution.config.name if
+                        comparison.most_stable else 'N/A' }}</div>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+
+        <footer>
+            <p>O-RAN Testbed Automation Project</p>
+            <p class="timestamp">Report generated on {{ generation_time }}</p>
+        </footer>
+    </div>
+</body>
+
+</html>

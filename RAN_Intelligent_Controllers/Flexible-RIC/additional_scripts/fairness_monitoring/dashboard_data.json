@@ -1,0 +1,47 @@
+{
+  "timestamp": "2026-02-21 13:14:48",
+  "active_ues": 3,
+  "metrics": {
+    "thp_dl": {
+      "jfi": 0.6877,
+      "status": "FAIR",
+      "n": 3
+    },
+    "thp_ul": {
+      "jfi": 0.8913,
+      "status": "GOOD",
+      "n": 3
+    },
+    "prb_dl": {
+      "jfi": 0.6886,
+      "status": "FAIR",
+      "n": 3
+    },
+    "prb_ul": {
+      "jfi": 0.9574,
+      "status": "EXCELLENT",
+      "n": 3
+    },
+    "overall": {
+      "jfi": 0.8062,
+      "status": "GOOD"
+    }
+  },
+  "ues": [
+    {
+      "id": 1,
+      "thp_dl": 9035.23,
+      "prb_dl": 12328.0
+    },
+    {
+      "id": 2,
+      "thp_dl": 9093.94,
+      "prb_dl": 12479.0
+    },
+    {
+      "id": 3,
+      "thp_dl": 288.79,
+      "prb_dl": 413.0
+    }
+  ]
+}
