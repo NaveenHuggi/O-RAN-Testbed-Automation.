@@ -1,78 +1,108 @@
 # O-RAN Testbed Automation
 
-An automated, deployable, and fully monitored Open RAN (O-RAN) testbed environment. This repository integrates a 5G Core Network, gNodeB, 5G User Equipment (UE), and a Flexible RAN Intelligent Controller (FlexRIC), along with advanced real-time monitoring, machine learning-driven drift detection, and automated performance reporting.
+[![License](https://img.shields.io/badge/License-NIST_Public_Domain-blue.svg)](#license--nist-disclaimer)
 
-## Architecture & Core Components
+An advanced, fully automated, and deployable Open Radio Access Network (O-RAN) testbed environment. This repository provides a comprehensive end-to-end 5G ecosystem, integrating a containerized 5G Core Network, a gNodeB (gNB), 5G User Equipment (UE), and a Flexible RAN Intelligent Controller (FlexRIC). 
 
-This deployment represents a comprehensive end-to-end 5G O-RAN system:
-- **5G Core Network**: Open5GS [\[1\]][open5gs-core] (containerized deployment).
-- **RAN (gNodeB & UE)**: OpenAirInterface (OAI) [\[2\]][oai-ue-gnb] compiled with E2 Agent support.
-- **RIC**: Mosaic5G FlexRIC [\[3\]][mosaic-flexric] providing near-RT RIC capabilities and custom xApps.
-- **Real-Time Monitoring**: KPM monitoring xApp coupled with a Python HTTP server and Grafana dashboards for live visualization of UEs, PRB allocation, throughput, and RSRP.
-- **Drift Detection xApp**: Machine Learning pipeline (utilizing Isolation Forest, Moving Average, and LSTM models) for detecting network anomalies and traffic pattern drifts in real-time.
-- **Automated Performance Reporting**: Python-based reporting engine (in the `reporting/` directory) to execute multi-scenario tests (e.g., baseline, varying UE loads, traffic bursts, fairness monitoring) and generate comprehensive HTML reports.
+Designed for rigorous networking research and performance evaluation, the platform features real-time Key Performance Indicator (KPI) monitoring, machine learning-driven drift and anomaly detection, and an automated scenario-based performance reporting engine.
 
-## Prerequisites
+---
 
-- **OS**: Linux (tested heavily on Ubuntu environments)
-- **Hardware**: ~8GB RAM, multi-core CPU. **AVX2 instruction set support is required** (If using a VM, ensure VT-x/AMD-V is enabled).
-- **Software Dependencies**: Docker, Docker Compose, Python 3.12+ (with `python3-venv` and `python3-full`), CMake, and essential build tools.
+## 🏗️ Architecture & Core Components
 
-## Quick Start & Usage
+This deployment constitutes a rigorous, end-to-end 5G O-RAN architecture consisting of the following core components:
 
-### 1. Installation
-Use the provided scripts to build and install the testbed components:
+- **5G Core Network (5GC)**: Powered by Open5GS [\[1\]][open5gs-core] and orchestrated via containerized Docker deployments.
+- **Radio Access Network (RAN)**: Incorporates OpenAirInterface (OAI) [\[2\]][oai-ue-gnb] for both the gNodeB and the User Equipment, compiled with full E2 Agent support.
+- **RAN Intelligent Controller (RIC)**: Built using the Mosaic5G FlexRIC [\[3\]][mosaic-flexric] platform to provide near-Real-Time (near-RT) RIC capabilities and facilitate custom xApp integration.
+- **Real-Time Telemetry & Monitoring**: Employs an E2SM-KPM xApp coupled with a custom Python HTTP server and Grafana dashboards. This enables live, granular visualization of connected UEs, Physical Resource Block (PRB) allocation, Downlink/Uplink throughput, and Reference Signal Received Power (RSRP).
+- **Machine Learning Drift Detection xApp**: An advanced analytics pipeline leveraging Isolation Forest, Moving Average, and Long Short-Term Memory (LSTM) models to identify network anomalies and detect traffic pattern drifts in real-time.
+- **Automated Performance Reporting Engine**: A Python-based framework developed to automate complex multi-scenario execution (e.g., system baselining, dynamic UE scaling, traffic burst simulations, and fairness monitoring), producing comprehensive, data-rich HTML reports.
+
+---
+
+## ⚙️ Prerequisites & System Requirements
+
+To ensure a stable deployment, the following hardware and software requirements must be met:
+
+- **Operating System**: Linux (Extensively validated on Ubuntu LTS distributions).
+- **Hardware Architecture**: ~8GB RAM and a multi-core CPU. 
+  - *Critical Constraint*: **AVX2 instruction set support is strictly required.** (If deploying within a Virtual Machine, host hardware virtualization like VT-x/AMD-V must be enabled and passed through).
+- **Software Dependencies**: 
+  - Docker & Docker Compose
+  - Python 3.12+ (Requires `python3-venv` and `python3-full`)
+  - CMake and standard C/C++ essential build tools.
+
+---
+
+## 🚀 Quick Start & Usage
+
+### 1. Build & Installation
+Execute the provided installation scripts to compile and instantiate all testbed components:
+
 ```bash
 ./full_install.sh
 ```
-To generate necessary configuration files for each component:
+
+Generate the mandatory configuration files for each network entity:
+
 ```bash
 ./generate_configurations.sh
 ```
 
-### 2. Python Environment Setup
-For the reporting and drift detection components, initialize the isolated Python virtual environments:
+### 2. Python Environment Initialization
+For the analytic components (Performance Reporting and Drift Detection), initialize the isolated Python virtual environments:
+
 ```bash
 ./setup_reporting.sh
 ```
 
-### 3. Execution
-Start the entire testbed, including the 5G Core, FlexRIC, gNodeB, UE, and the Grafana dashboard for live monitoring:
+### 3. System Execution
+Launch the complete testbed environment, including the 5G Core, FlexRIC, gNodeB, UE, and the live Grafana monitoring dashboard:
+
 ```bash
 ./run_with_grafana_dashboard.sh
 ```
-*(Note: To add more UEs dynamically, use `./User_Equipment/run_multiple_ues.sh <num_ues>`)*
+> **Note:** To dynamically provision additional UEs during runtime, execute:  
+> `./User_Equipment/run_multiple_ues.sh <num_ues>`
 
-### 4. Automated Reporting
-Generate professional performance reports covering predefined scenarios (Baseline, Scalability, Drift, Fairness):
+### 4. Automated Performance Reporting
+Trigger the automated testing suite to generate professional performance reports across predefined network scenarios (e.g., Baseline, Scalability, Drift, and Fairness):
+
 ```bash
 ./generate_performance_report.sh
 ```
 
-### 5. Stopping the Testbed
-Terminate all testbed components cleanly:
+### 5. Graceful Termination
+Safely terminate and tear down all testbed components and network namespaces:
+
 ```bash
 ./stop.sh
 ```
 
-**For more detailed usage, traffic generation, log viewing, and component configuration, please refer to the [EXECUTION_GUIDE.md](EXECUTION_GUIDE.md).**
+---
 
-## Handover Scenario
+## 📡 Advanced Configurations & Scenarios
 
-The script `run_handover_scenario.sh`, based on the handover tutorial [\[4\]][oai-handover], automates the setup of a handover scenario with two DUs (Distributed Units) and one CU (Centralized Unit).
-- Trigger a handover for UE 1 in a round robin manner from the current DU to the next using the telnet CU console: `ci trigger_f1_ho 1`
-
-## Documentation Overview
-
-To help you navigate, this repository contains detailed documentation across various components:
-- `EXECUTION_GUIDE.md` - Comprehensive guide on running scenarios and interacting with the testbed.
-- `INSTALLATION.md` - Details regarding Python environment setups and requirements.
-- `DRIFT_DETECTION_INTEGRATION_SUMMARY.md` - Overview of the ML drift detection xApp setup and logs.
-- `REPORTING_SYSTEM_SUMMARY.md` - Detail on the 8 pre-configured test scenarios and the HTML report generator.
+### Handover Scenario Automation
+The repository includes a highly automated handover simulation based on the official OpenAirInterface parameters [\[4\]][oai-handover]. 
+- Execute `run_handover_scenario.sh` to construct an environment comprising one Centralized Unit (CU) and two Distributed Units (DUs).
+- A handover event for a specific UE can be manually triggered via the CU telnet console: `ci trigger_f1_ho 1`.
 
 ---
 
-## References
+## 📚 Documentation Directory
+
+For comprehensive operational guidelines, architectural deep-dives, and troubleshooting, please refer to the extensive secondary documentation provided within the repository:
+
+- 📖 [**EXECUTION_GUIDE.md**](./EXECUTION_GUIDE.md): In-depth walkthrough on testbed execution, traffic generation, log management, and component interaction.
+- ⚙️ [**INSTALLATION.md**](./INSTALLATION.md): Detailed installation roadmap, dependency handling, and Python environment isolation strategies.
+- 🤖 [**DRIFT_DETECTION_INTEGRATION_SUMMARY.md**](./DRIFT_DETECTION_INTEGRATION_SUMMARY.md): Complete overview of the Machine Learning-driven Anomaly Detection xApp.
+- 📊 [**REPORTING_SYSTEM_SUMMARY.md**](./REPORTING_SYSTEM_SUMMARY.md): Comprehensive breakdown of the automated performance testing parameters, fairness algorithms, and HTML report generation.
+
+---
+
+## 🔗 References
 
 1. Open Source implementation for 5G Core and EPC. Open5GS. [https://github.com/open5gs/open5gs][open5gs-core]
 2. Openairinterface 5G Wireless Implementation. OpenAirInterface. [https://gitlab.eurecom.fr/oai/openairinterface5g][oai-ue-gnb]
@@ -86,7 +116,7 @@ To help you navigate, this repository contains detailed documentation across var
 
 ---
 
-## License & NIST Disclaimer
+## ⚖️ License & NIST Disclaimer
 
 This software was developed by employees of the National Institute of Standards and Technology (NIST), an agency of the Federal Government. 
 
